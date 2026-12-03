@@ -13,13 +13,20 @@ export default function Profile() {
   const [message, setMessage] = useState('')
 
   useEffect(() => {
+    // Ignore a response that arrives after this effect was cleaned up, so a late
+    // reply can't overwrite what the user has already typed
+    let ignore = false
     users
       .read(user._id)
       .then((p) => {
+        if (ignore) return
         setProfile(p)
         setForm({ name: p.name, email: p.email, password: '' })
       })
-      .catch((e) => setError(e.message))
+      .catch((e) => !ignore && setError(e.message))
+    return () => {
+      ignore = true
+    }
   }, [user._id])
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
@@ -54,34 +61,38 @@ export default function Profile() {
   return (
     <section className="narrow">
       <h1>My profile</h1>
-      {profile && (
-        <p className="muted">
-          <span className={`badge ${profile.role}`}>{profile.role}</span> · Member since{' '}
-          {new Date(profile.created).toLocaleDateString()}
-        </p>
+      {!profile ? (
+        error ? <p className="error">{error}</p> : <p className="muted">Loading…</p>
+      ) : (
+        <>
+          <p className="muted">
+            <span className={`badge ${profile.role}`}>{profile.role}</span> · Member since{' '}
+            {new Date(profile.created).toLocaleDateString()}
+          </p>
+          <form className="form" onSubmit={handleSubmit}>
+            <label className="field">
+              <span>Name</span>
+              <input name="name" value={form.name} onChange={handleChange} required />
+            </label>
+            <label className="field">
+              <span>Email</span>
+              <input name="email" type="email" value={form.email} onChange={handleChange} required />
+            </label>
+            <label className="field">
+              <span>New password</span>
+              <input name="password" type="password" placeholder="Leave blank to keep current" value={form.password} onChange={handleChange} />
+            </label>
+            {error && <p className="error">{error}</p>}
+            {message && <p className="success">{message}</p>}
+            <div className="actions">
+              <button type="submit" className="primary">Save</button>
+              {profile.role !== 'admin' && (
+                <button type="button" className="danger" onClick={handleDelete}>Delete account</button>
+              )}
+            </div>
+          </form>
+        </>
       )}
-      <form className="form" onSubmit={handleSubmit}>
-        <label className="field">
-          <span>Name</span>
-          <input name="name" value={form.name} onChange={handleChange} required />
-        </label>
-        <label className="field">
-          <span>Email</span>
-          <input name="email" type="email" value={form.email} onChange={handleChange} required />
-        </label>
-        <label className="field">
-          <span>New password</span>
-          <input name="password" type="password" placeholder="Leave blank to keep current" value={form.password} onChange={handleChange} />
-        </label>
-        {error && <p className="error">{error}</p>}
-        {message && <p className="success">{message}</p>}
-        <div className="actions">
-          <button type="submit" className="primary">Save</button>
-          {profile?.role !== 'admin' && (
-            <button type="button" className="danger" onClick={handleDelete}>Delete account</button>
-          )}
-        </div>
-      </form>
     </section>
   )
 }

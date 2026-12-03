@@ -10,11 +10,13 @@ router.route('/api/projects')
   .post(authCtrl.requireSignin, authCtrl.isAdmin, projectCtrl.create)
   .delete(authCtrl.requireSignin, authCtrl.isAdmin, projectCtrl.removeAll)
 
-router.route('/api/projects/:projectId')
-  .get(projectCtrl.read)
-  .put(authCtrl.requireSignin, authCtrl.isAdmin, projectCtrl.update)
-  .delete(authCtrl.requireSignin, authCtrl.isAdmin, projectCtrl.remove)
+// Look the record up only after the sign-in check, so visitors without a token get 401
+// rather than learning whether an id exists
+const byId = (req, res, next) => projectCtrl.projectByID(req, res, next, req.params.projectId)
 
-router.param('projectId', projectCtrl.projectByID)
+router.route('/api/projects/:projectId')
+  .get(byId, projectCtrl.read)
+  .put(authCtrl.requireSignin, authCtrl.isAdmin, byId, projectCtrl.update)
+  .delete(authCtrl.requireSignin, authCtrl.isAdmin, byId, projectCtrl.remove)
 
 export default router

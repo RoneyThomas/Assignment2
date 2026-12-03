@@ -11,11 +11,13 @@ router.route('/api/users')
   .delete(authCtrl.requireSignin, authCtrl.isAdmin, userCtrl.removeAll)
 
 // A user can read/update/delete their own account; the admin can do it for any account
-router.route('/api/users/:userId')
-  .get(authCtrl.requireSignin, authCtrl.hasAuthorization, userCtrl.read)
-  .put(authCtrl.requireSignin, authCtrl.hasAuthorization, userCtrl.update)
-  .delete(authCtrl.requireSignin, authCtrl.hasAuthorization, userCtrl.remove)
+// Look the record up only after the sign-in check, so visitors without a token get 401
+// rather than learning whether an id exists
+const byId = (req, res, next) => userCtrl.userByID(req, res, next, req.params.userId)
 
-router.param('userId', userCtrl.userByID)
+router.route('/api/users/:userId')
+  .get(authCtrl.requireSignin, byId, authCtrl.hasAuthorization, userCtrl.read)
+  .put(authCtrl.requireSignin, byId, authCtrl.hasAuthorization, userCtrl.update)
+  .delete(authCtrl.requireSignin, byId, authCtrl.hasAuthorization, userCtrl.remove)
 
 export default router

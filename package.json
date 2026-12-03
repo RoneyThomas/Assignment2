@@ -1,7 +1,7 @@
 {
   "name": "myportfolio",
   "version": "1.0.0",
-  "description": "COMP229 Assignments 2 & 3 - Full stack portfolio (React, Node, Express, MongoDB)",
+  "description": "COMP229 Assignments 2-4 - Full stack portfolio (React, Node, Express, MongoDB)",
   "type": "module",
   "main": "server.js",
   "scripts": {
@@ -9,7 +9,10 @@
     "server": "nodemon server.js",
     "dev": "npm run dev --prefix client",
     "seed": "node server/seed.js",
-    "build": "npm install --prefix client && npm run build --prefix client"
+    "build": "npm install --prefix client && npm run build --prefix client",
+    "test": "node --test \"server/tests/**/*.test.js\"",
+    "test:client": "npm test --prefix client",
+    "test:all": "npm test && npm run test:client"
   },
   "engines": {
     "node": ">=18"
@@ -26,6 +29,7 @@
     "mongoose": "^9.11.2"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "nodemon": "^3.1.14",
+    "supertest": "^7.3.2"
   }
 }

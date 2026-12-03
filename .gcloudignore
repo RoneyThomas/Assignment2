@@ -10,3 +10,8 @@ client/dist
 *.postman_collection.json
 .DS_Store
 .gcloudignore
+.github
+ci
+client/cypress/videos
+client/cypress/screenshots
+server/tests

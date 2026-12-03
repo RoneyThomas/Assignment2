@@ -1,0 +1,82 @@
+name: CI/CD
+
+# Every push and pull request runs the tests. A push to main (including merging a pull
+# request) then deploys the app to Google Cloud Run.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test and build
+    runs-on: ubuntu-latest
+    env:
+      CYPRESS_INSTALL_BINARY: 0 # E2E tests run locally against the database; CI doesn't need the browser
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm ci --prefix client
+
+      - name: Backend tests
+        run: npm test
+
+      - name: Frontend unit tests
+        run: npm test --prefix client
+
+      - name: Build frontend
+        run: npm run build --prefix client
+
+  deploy:
+    name: Deploy to Cloud Run
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://myportfolio-902916402107.us-central1.run.app
+    permissions:
+      contents: read
+      id-token: write # lets GitHub issue the token Google Cloud trusts (no stored keys)
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/902916402107/locations/global/workloadIdentityPools/github/providers/myportfolio-repo
+          service_account: github-deployer@citybites-130e8.iam.gserviceaccount.com
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      # MONGODB_URI and JWT_SECRET are already set on the service (by deploy.sh) and are kept
+      - name: Build and deploy
+        run: |
+          gcloud run deploy myportfolio \
+            --source . \
+            --project citybites-130e8 \
+            --region us-central1 \
+            --quiet
+
+      - name: Smoke test the live site
+        run: |
+          URL=https://myportfolio-902916402107.us-central1.run.app
+          curl --fail --silent --show-error "$URL/" | grep -q '<div id="root">'
+          curl --fail --silent --show-error "$URL/api/projects" | grep -q '^\['
+          echo "Live site and API are responding"

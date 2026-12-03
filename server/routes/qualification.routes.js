@@ -10,11 +10,13 @@ router.route('/api/qualifications')
   .post(authCtrl.requireSignin, authCtrl.isAdmin, qualificationCtrl.create)
   .delete(authCtrl.requireSignin, authCtrl.isAdmin, qualificationCtrl.removeAll)
 
-router.route('/api/qualifications/:qualificationId')
-  .get(qualificationCtrl.read)
-  .put(authCtrl.requireSignin, authCtrl.isAdmin, qualificationCtrl.update)
-  .delete(authCtrl.requireSignin, authCtrl.isAdmin, qualificationCtrl.remove)
+// Look the record up only after the sign-in check, so visitors without a token get 401
+// rather than learning whether an id exists
+const byId = (req, res, next) => qualificationCtrl.qualificationByID(req, res, next, req.params.qualificationId)
 
-router.param('qualificationId', qualificationCtrl.qualificationByID)
+router.route('/api/qualifications/:qualificationId')
+  .get(byId, qualificationCtrl.read)
+  .put(authCtrl.requireSignin, authCtrl.isAdmin, byId, qualificationCtrl.update)
+  .delete(authCtrl.requireSignin, authCtrl.isAdmin, byId, qualificationCtrl.remove)
 
 export default router

@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// Requests to /api and /auth are forwarded to the Express server during development
+// Requests to /api, /auth and /demo-video are forwarded to the Express server during development
 export default defineConfig({
   plugins: [react()],
   server: {
@@ -11,5 +11,10 @@ export default defineConfig({
       '/auth': 'http://localhost:3000',
       '/demo-video': 'http://localhost:3000',
     },
+  },
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/test/setup.js',
+    include: ['src/**/*.test.{js,jsx}'],
   },
 })

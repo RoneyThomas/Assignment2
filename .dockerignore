@@ -11,3 +11,8 @@ Dockerfile
 *.md
 *.postman_collection.json
 .DS_Store
+.github
+ci
+client/cypress/videos
+client/cypress/screenshots
+server/tests
