@@ -46,7 +46,7 @@ export default function Layout() {
       <main className="container">
         <Outlet />
       </main>
-      <footer className="footer">© {new Date().getFullYear()} Roney Thomas · Built with React, Express &amp; MongoDB</footer>
+      <footer className="footer">© {new Date().getFullYear()} Roney Thomas · Built with React, Express &amp; MongoDB  · Running GCP</footer>
     </>
   )
 }
