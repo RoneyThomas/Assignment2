@@ -1,4 +1,4 @@
-# MyPortfolio – COMP229 Assignments 2 & 3
+# MyPortfolio – COMP229 Assignments 2–4
 
 MERN portfolio: React (Vite) frontend in `client/`, Node/Express REST API in `server/`, MongoDB Atlas via Mongoose, JWT authentication.
 
@@ -91,6 +91,32 @@ Passwords are never stored in plain text – the user model hashes them into `ha
 Import `MyPortfolio.postman_collection.json`. Run **auth → Sign up**, then **auth → Sign in** – the token and
 user id are saved to collection variables automatically and used by all protected requests. Each
 "Add new …" request saves the new document's id so the "by id" requests work straight after.
+
+## Testing
+
+| Command | Where | What |
+|---|---|---|
+| `npm test` | root | backend tests (`server/tests/`, Node test runner + supertest, no database needed) |
+| `npm test` | client | frontend unit tests (Vitest + React Testing Library, `src/**/*.test.jsx`) |
+| `npm run e2e` | client | Cypress end-to-end tests, recorded to `client/cypress/videos/` |
+| `npm run cy:open` | client | Cypress in interactive mode |
+
+The E2E tests drive the real app against the real database, so start `npm run dev` first. They create their
+own uniquely named data and delete it afterwards. To run them against the deployed site instead:
+`CYPRESS_BASE_URL=https://<your-app>.run.app npm run e2e`. Admin credentials come from
+`CYPRESS_ADMIN_EMAIL` / `CYPRESS_ADMIN_PASSWORD` (default: the seeded admin).
+
+## CI/CD
+
+`.github/workflows/ci-cd.yml` runs on GitHub Actions:
+
+- **Every push and pull request:** install, backend tests, frontend unit tests, production build.
+- **Push to `main` (e.g. merging a pull request):** after the tests pass, builds the Docker image on Cloud Build,
+  deploys it to Cloud Run, then checks the live site and API respond.
+
+GitHub signs in to Google Cloud with Workload Identity Federation – no Google keys are stored in GitHub.
+The one-time Google Cloud setup is `ci/setup-gcp-ci.sh` (creates a deploy-only service account that only this
+repository can use). The database URI and JWT secret stay on the Cloud Run service and are never in GitHub.
 
 ## Production build
 

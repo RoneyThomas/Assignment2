@@ -36,9 +36,22 @@ app.get('/demo-video', (req, res) => {
 // Serve the built React client in production (after `npm run build`)
 const clientDist = path.join(__dirname, '../client/dist')
 if (fs.existsSync(clientDist)) {
-  app.use(express.static(clientDist))
+  app.use(
+    express.static(clientDist, {
+      setHeaders(res, filePath) {
+        // Vite puts a content hash in every file name under /assets, so those can be cached
+        // for a year; index.html must always be re-checked so new deploys show up straight away
+        if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+        } else {
+          res.setHeader('Cache-Control', 'no-cache')
+        }
+      },
+    })
+  )
   app.use((req, res, next) => {
-    if (req.method !== 'GET' || req.path.startsWith('/api') || req.path.startsWith('/auth')) return next()
+    if (!['GET', 'HEAD'].includes(req.method) || req.path.startsWith('/api') || req.path.startsWith('/auth')) return next()
+    res.setHeader('Cache-Control', 'no-cache')
     res.sendFile(path.join(clientDist, 'index.html'))
   })
 }

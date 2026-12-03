@@ -1,6 +1,8 @@
 # ---- Stage 1: build the React client ----
 FROM node:22-alpine AS client-build
 WORKDIR /app/client
+# Cypress is only used for E2E tests on a developer machine; skip its 500 MB browser download
+ENV CYPRESS_INSTALL_BINARY=0
 COPY client/package*.json ./
 RUN npm ci
 COPY client/ ./

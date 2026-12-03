@@ -11,11 +11,13 @@ router.route('/api/contacts')
   .post(contactCtrl.create)
   .delete(authCtrl.requireSignin, authCtrl.isAdmin, contactCtrl.removeAll)
 
-router.route('/api/contacts/:contactId')
-  .get(authCtrl.requireSignin, authCtrl.isAdmin, contactCtrl.read)
-  .put(authCtrl.requireSignin, authCtrl.isAdmin, contactCtrl.update)
-  .delete(authCtrl.requireSignin, authCtrl.isAdmin, contactCtrl.remove)
+// Look the record up only after the sign-in check, so visitors without a token get 401
+// rather than learning whether an id exists
+const byId = (req, res, next) => contactCtrl.contactByID(req, res, next, req.params.contactId)
 
-router.param('contactId', contactCtrl.contactByID)
+router.route('/api/contacts/:contactId')
+  .get(authCtrl.requireSignin, authCtrl.isAdmin, byId, contactCtrl.read)
+  .put(authCtrl.requireSignin, authCtrl.isAdmin, byId, contactCtrl.update)
+  .delete(authCtrl.requireSignin, authCtrl.isAdmin, byId, contactCtrl.remove)
 
 export default router

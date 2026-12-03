@@ -4,3 +4,5 @@ client/dist/
 .env
 .DS_Store
 MyPortfolio.postman_collection.json
+client/cypress/videos/
+client/cypress/screenshots/
