@@ -10,7 +10,7 @@
     "dev": "npm run dev --prefix client",
     "seed": "node server/seed.js",
     "build": "npm install --prefix client && npm run build --prefix client",
-    "test": "node --test server/tests/",
+    "test": "node --test \"server/tests/**/*.test.js\"",
     "test:client": "npm test --prefix client",
     "test:all": "npm test && npm run test:client"
   },
